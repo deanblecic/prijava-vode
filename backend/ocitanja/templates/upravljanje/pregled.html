@@ -6,7 +6,8 @@
   <h1 style="margin:0">{{ zgrada.ulica }} {{ zgrada.kucni_broj }}: očitanja za {{ mjesec|date:"m/Y" }}</h1>
   <a class="gumb" href="?mjesec={{ sljedeci|date:'Y-m' }}">{{ sljedeci|date:"m/Y" }} &rarr;</a>
   <span style="flex:1"></span>
-  <a class="gumb glavni" href="{% url 'izvoz' %}?mjesec={{ mjesec|date:'Y-m' }}">Izvoz u Excel</a>
+  <a class="gumb" href="{% url 'izvoz' %}?mjesec={{ mjesec|date:'Y-m' }}">Izvoz u Excel</a>
+  <a class="gumb glavni" href="{% url 'izvjestaj' %}?mjesec={{ mjesec|date:'Y-m' }}" title="PDF s tablicom potrošnje i fotografijom vodomjera uz svako očitanje">Izvještaj s fotografijama (PDF)</a>
 </div>
 <div class="sazetak">
   <div><b>{{ broj_predanih }} / {{ broj_stanova }}</b><span>stanova predalo očitanje</span></div>
