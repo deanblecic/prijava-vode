@@ -46,6 +46,7 @@ urlpatterns = [
     path("stan/<int:pk>/zamjenski/<int:korisnik_pk>/ukloni/", upravljanje.zamjenski_ukloni, name="zamjenski_ukloni"),
     path("postavke/", upravljanje.postavke, name="postavke"),
     path("izvoz/", upravljanje.izvoz_excel, name="izvoz"),
+    path("izvjestaj/", upravljanje.izvjestaj_pdf, name="izvjestaj"),
     path("media/<path:putanja>", upravljanje.fotografija, name="fotografija"),
     path("aplikacija/", upravljanje.aplikacija, name="aplikacija"),
     path("aplikacija/ocitanje-vode.apk", upravljanje.aplikacija_apk, name="aplikacija_apk"),

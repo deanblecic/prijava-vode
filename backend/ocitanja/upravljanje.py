@@ -22,6 +22,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 
 from .forms import IspravakForm, PostavkeForm, PromjenaVlasnikaForm, RucniUnosForm, ZamjenskiOcitavacForm
+from .izvjestaj import napravi_pdf
 from .models import Korisnik, Ocitanje, Postavke, Stan, ZamjenskiOcitavac, Zapisnik
 from .rokovi import dani_obavijesti, dani_podsjetnika, datum_referentnog_dana, datum_roka
 from .servisi import (
@@ -384,6 +385,16 @@ def izvoz_excel(request):
     odgovor = HttpResponse(content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     odgovor["Content-Disposition"] = f'attachment; filename="ocitanja-{request.zgrada.oznaka}-{mjesec:%Y-%m}.xlsx"'
     knjiga.save(odgovor)
+    return odgovor
+
+
+@za_zgradu
+def izvjestaj_pdf(request):
+    """Mjesečni izvještaj odabrane zgrade s fotografijom vodomjera uz svako očitanje; preuzima se na disk."""
+    mjesec = mjesec_iz_upita(request)
+    sadrzaj = napravi_pdf(request.zgrada, mjesec, redovi_mjeseca(request.zgrada, mjesec))
+    odgovor = HttpResponse(sadrzaj, content_type="application/pdf")
+    odgovor["Content-Disposition"] = f'attachment; filename="izvjestaj-{request.zgrada.oznaka}-{mjesec:%Y-%m}.pdf"'
     return odgovor
 
 
