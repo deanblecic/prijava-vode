@@ -1,5 +1,6 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Spajanje računa{% endblock %}
+{% block putanja %}<a href="{% url 'korisnici' %}">Korisnici</a> / <b>Spajanje računa</b>{% endblock %}
 {% block sadrzaj %}
 <p><a href="{% url 'korisnici' %}">&larr; Korisnici</a></p>
 <h1>Spajanje računa</h1>

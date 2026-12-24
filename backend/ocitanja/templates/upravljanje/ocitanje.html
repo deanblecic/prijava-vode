@@ -1,5 +1,6 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Stan {{ o.vodomjer.stan.broj_stana }}, {{ o.razdoblje|date:"m/Y" }}{% endblock %}
+{% block putanja %}<a href="{% url 'pregled' %}?mjesec={{ o.razdoblje|date:'Y-m' }}">Mjesečni pregled</a> / <b>Stan {{ o.vodomjer.stan.broj_stana }}, {{ o.razdoblje|date:"m/Y" }}</b>{% endblock %}
 {% block sadrzaj %}
 <p><a href="{% url 'pregled' %}?mjesec={{ o.razdoblje|date:'Y-m' }}">&larr; Natrag na {{ o.razdoblje|date:"m/Y" }}</a></p>
 <h1>Stan {{ o.vodomjer.stan.broj_stana }}, očitanje za {{ o.razdoblje|date:"m/Y" }}

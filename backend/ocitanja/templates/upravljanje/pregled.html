@@ -1,23 +1,35 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Očitanja {{ mjesec|date:"m/Y" }}{% endblock %}
+{% block putanja %}<b>Mjesečni pregled</b>{% endblock %}
 {% block sadrzaj %}
 <div class="alati">
-  <a class="gumb" href="?mjesec={{ prethodni|date:'Y-m' }}">&larr; {{ prethodni|date:"m/Y" }}</a>
-  <h1 style="margin:0">{{ zgrada.ulica }} {{ zgrada.kucni_broj }}: očitanja za {{ mjesec|date:"m/Y" }}</h1>
-  <a class="gumb" href="?mjesec={{ sljedeci|date:'Y-m' }}">{{ sljedeci|date:"m/Y" }} &rarr;</a>
-  <span style="flex:1"></span>
-  <a class="gumb" href="{% url 'izvoz' %}?mjesec={{ mjesec|date:'Y-m' }}">Izvoz u Excel</a>
-  <a class="gumb glavni" href="{% url 'izvjestaj' %}?mjesec={{ mjesec|date:'Y-m' }}" title="PDF s tablicom potrošnje i fotografijom vodomjera uz svako očitanje">Izvještaj s fotografijama (PDF)</a>
+  <h1 style="margin:0;flex:1 1 260px">Mjesečni pregled</h1>
+  <div class="mjesec">
+    <a href="?mjesec={{ prethodni|date:'Y-m' }}" aria-label="Prethodni mjesec ({{ prethodni|date:'m/Y' }})"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <span>{{ mjesec|date:"m/Y" }}</span>
+    <a href="?mjesec={{ sljedeci|date:'Y-m' }}" aria-label="Sljedeći mjesec ({{ sljedeci|date:'m/Y' }})"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a>
+  </div>
+  <a class="gumb" href="{% url 'izvoz' %}?mjesec={{ mjesec|date:'Y-m' }}"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg>Izvoz u Excel</a>
+  <a class="gumb glavni" href="{% url 'izvjestaj' %}?mjesec={{ mjesec|date:'Y-m' }}" title="PDF s tablicom potrošnje i fotografijom vodomjera uz svako očitanje"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Izvještaj s fotografijama (PDF)</a>
 </div>
 <div class="sazetak">
   <div><b>{{ broj_predanih }} / {{ broj_stanova }}</b><span>stanova predalo očitanje</span></div>
-  <div><b>{{ nepotvrdena }}</b><span>čeka vašu potvrdu</span></div>
-  <div><b>{{ za_provjeru }}</b><span>označeno za provjeru</span></div>
-  <div><b>{{ rucno }}</b><span>upisano ručno, provjerite fotografiju</span></div>
-  <div><b>{{ ukupna_razlika|floatformat:3 }} m³</b><span>ukupna potrošnja</span></div>
+  <div><b style="color:var(--plava-tamna)">{{ nepotvrdena }}</b><span>čeka vašu potvrdu</span></div>
+  <div><b style="color:var(--zuta)">{{ za_provjeru }}</b><span>označeno za provjeru</span></div>
+  <div><b style="color:var(--zuta)">{{ rucno }}</b><span>upisano ručno, provjerite fotografiju</span></div>
+  <div><b style="color:var(--plava)">{{ ukupna_razlika|floatformat:3 }} m³</b><span>ukupna potrošnja</span></div>
 </div>
-{% if referentni %}<p class="tiho">Referentni dan očitanja je {{ referentni|date:"d.m.Y." }}; očitanja prije tog dana ispisana su <span class="prerano-tekst">crveno</span>.</p>{% endif %}
-<table>
+<div class="kartica" style="padding:0;overflow:hidden">
+  <div class="alati" style="margin:0;padding:12px 14px;border-bottom:1px solid var(--crta)" id="filteri">
+    <button type="button" class="gumb mali odabran" data-filter="">Svi ({{ broj_stanova }})</button>
+    <button type="button" class="gumb mali" data-filter="ceka">Čeka potvrdu ({{ nepotvrdena }})</button>
+    <button type="button" class="gumb mali" data-filter="nije">Nije predano ({{ broj_nepredanih }})</button>
+    <button type="button" class="gumb mali" data-filter="provjera">Za provjeru ({{ broj_za_provjeru }})</button>
+    <span style="flex:1"></span>
+    {% if referentni %}<span class="tiho" style="font-size:13px">Referentni dan {{ referentni|date:"d.m.Y." }} · ranija očitanja <b class="prerano-tekst">crveno</b></span>{% endif %}
+  </div>
+<div class="tablica">
+<table style="border:0;border-radius:0;min-width:860px">
   <thead><tr>
     <th>Stan</th><th>Ime i prezime</th><th>Datum očitanja</th>
     <th class="broj">Prethodno</th><th class="broj">Novo</th><th class="broj">Razlika</th>
@@ -25,7 +37,7 @@
   </tr></thead>
   <tbody>
   {% for r in redovi %}{% with o=r.ocitanje %}
-    <tr{% if not o %} class="nedostaje"{% elif r.prerano %} class="prerano" title="Očitano prije referentnog dana ({{ referentni|date:'d.m.Y.' }})"{% endif %}>
+    <tr data-stanje="{% if not o or o.status == 'odbijeno' %}nije{% endif %}{% if o.status == 'predano' %} ceka{% endif %}{% if o.za_provjeru or o.rucno_ispravljeno %} provjera{% endif %}"{% if not o %} class="nedostaje"{% elif r.prerano %} class="prerano" title="Očitano prije referentnog dana ({{ referentni|date:'d.m.Y.' }})"{% endif %}>
       <td><a href="{% url 'stan' r.stan.pk %}?mjesec={{ mjesec|date:'Y-m' }}">{{ r.stan.broj_stana }}</a></td>
       <td>{{ r.vlasnici|default:"–" }}</td>
       {% if o %}
@@ -39,10 +51,10 @@
           {% if o.za_provjeru %}<span class="oznaka provjera" title="{{ o.razlog_provjere }}">provjeriti</span>{% endif %}
           {% if o.rucno_ispravljeno %}<a class="oznaka provjera" href="{% url 'ocitanje' o.pk %}" title="Suvlasnik je broj upisao ručno; usporedite ga s fotografijom">ručno upisano</a>{% endif %}
         </td>
-        <td><a href="{% url 'ocitanje' o.pk %}">Otvori</a></td>
+        <td style="text-align:right"><a href="{% url 'ocitanje' o.pk %}">Otvori</a></td>
       {% else %}
-        <td colspan="5">Nije predano</td>
-        <td><a href="{% url 'stan' r.stan.pk %}?mjesec={{ mjesec|date:'Y-m' }}#unos">Unesi</a></td>
+        <td colspan="5" style="color:var(--zuta);font-weight:500">Nije predano</td>
+        <td style="text-align:right"><a class="gumb mali" href="{% url 'stan' r.stan.pk %}?mjesec={{ mjesec|date:'Y-m' }}#unos">Unesi</a></td>
       {% endif %}
     </tr>
   {% endwith %}{% empty %}
@@ -50,4 +62,25 @@
   {% endfor %}
   </tbody>
 </table>
+</div>
+<p id="nema-redova" class="tiho" style="display:none;margin:0;padding:14px">Nema stanova za odabrani filter.</p>
+</div>
+<script>
+  (function () {
+    var gumbi = document.querySelectorAll('#filteri [data-filter]');
+    var redovi = document.querySelectorAll('tbody tr[data-stanje]');
+    gumbi.forEach(function (gumb) {
+      gumb.addEventListener('click', function () {
+        var f = gumb.dataset.filter, vidljivih = 0;
+        gumbi.forEach(function (g) { g.classList.toggle('odabran', g === gumb); });
+        redovi.forEach(function (r) {
+          var prikazi = !f || r.dataset.stanje.split(' ').indexOf(f) !== -1;
+          r.style.display = prikazi ? '' : 'none';
+          if (prikazi) vidljivih++;
+        });
+        document.getElementById('nema-redova').style.display = vidljivih ? 'none' : '';
+      });
+    });
+  })();
+</script>
 {% endblock %}
