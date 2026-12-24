@@ -34,7 +34,9 @@ jobs:
       - run: python manage.py test ocitanja
         working-directory: backend
       - name: Poznate ranjivosti u paketima
-        run: pip install pip-audit && pip-audit -r backend/requirements.txt
+        # CVE-2026-137940 (Pillow ImageMath dijeljenje s -1) još nema ispravka; aplikacija ne koristi ImageMath.
+        # Izuzeće maknuti čim izađe ispravljena verzija Pillowa.
+        run: pip install pip-audit && pip-audit -r backend/requirements.txt --ignore-vuln CVE-2026-137940
 
   android:
     name: Android aplikacija
