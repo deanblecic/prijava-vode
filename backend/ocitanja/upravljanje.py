@@ -189,6 +189,8 @@ def pregled(request):
         "za_provjeru": sum(1 for o in predana if o.za_provjeru),
         "rucno": sum(1 for o in predana if o.rucno_ispravljeno),
         "nepotvrdena": sum(1 for o in predana if o.status == Ocitanje.Status.PREDANO),
+        "broj_nepredanih": sum(1 for r in redovi if not r["ocitanje"] or r["ocitanje"].status == Ocitanje.Status.ODBIJENO),
+        "broj_za_provjeru": sum(1 for o in predana if o.za_provjeru or o.rucno_ispravljeno),
         "ukupna_razlika": sum((o.razlika for o in vazeca), Decimal(0)),
     })
 
@@ -262,11 +264,18 @@ def stan_detalj(request, pk, zamjenski_forma=None):
                 )
                 messages.success(request, "Očitanje je spremljeno.")
                 return redirect(f"{reverse('pregled')}?mjesec={trenutak:%Y-%m}")
+    ocitanja = list(Ocitanje.objects.filter(vodomjer__stan=stan).select_related("korisnik", "vodomjer"))
+    # Mali graf potrošnje: zadnjih šest važećih očitanja, od najstarijeg prema najnovijem.
+    zadnja = [o for o in ocitanja if o.status != Ocitanje.Status.ODBIJENO][:6][::-1]
+    najveca = max((o.razlika for o in zadnja), default=0)
+    graf = [{"o": o, "visina": max(int(o.razlika / najveca * 100), 2) if najveca > 0 and o.razlika > 0 else 2} for o in zadnja]
     return render(request, "upravljanje/stan.html", {
         "stan": stan,
         "vodomjer": vodomjer,
         "vlasnistva": stan.vlasnistva.select_related("korisnik").order_by("-od_datuma"),
-        "ocitanja": Ocitanje.objects.filter(vodomjer__stan=stan).select_related("korisnik", "vodomjer"),
+        "ocitanja": ocitanja,
+        "graf": graf,
+        "prosjek": sum((o.razlika for o in zadnja), Decimal(0)) / len(zadnja) if zadnja else None,
         "unos": unos,
         "zamjenski": stan.zamjenski_ocitavaci.select_related("korisnik"),
         "zamjenski_forma": zamjenski_forma or ZamjenskiOcitavacForm(stan=stan),

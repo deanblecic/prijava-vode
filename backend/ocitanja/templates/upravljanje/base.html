@@ -5,79 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block naslov %}Očitanja vodomjera{% endblock %}</title>
 <style>
-  :root { --tekst:#1d232b; --tiho:#5d6875; --rub:#d9dee4; --pozadina:#f6f7f9; --plava:#1f6feb; --zelena:#1a7f37; --zuta:#9a6700; --crvena:#cf222e; }
-  * { box-sizing: border-box; }
-  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--tekst); background:var(--pozadina); }
-  header { background:#fff; border-bottom:1px solid var(--rub); padding:10px 20px; display:flex; gap:20px; align-items:center; flex-wrap:wrap; }
-  header strong { font-size:17px; }
-  header nav { display:flex; gap:16px; flex:1; }
-  a { color:var(--plava); text-decoration:none; } a:hover { text-decoration:underline; }
-  main { max-width:1150px; margin:0 auto; padding:20px; }
-  h1 { font-size:22px; margin:0 0 16px; }
-  h2 { font-size:17px; margin:28px 0 10px; }
-  .kartica { background:#fff; border:1px solid var(--rub); border-radius:8px; padding:16px; margin-bottom:16px; }
-  .sazetak { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px; }
-  .sazetak div { background:#fff; border:1px solid var(--rub); border-radius:8px; padding:10px 16px; min-width:150px; }
-  .sazetak b { display:block; font-size:22px; }
-  .sazetak span { color:var(--tiho); font-size:13px; }
-  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--rub); border-radius:8px; overflow:hidden; }
-  th, td { padding:8px 10px; border-bottom:1px solid var(--rub); text-align:left; vertical-align:middle; }
-  th { background:#eef1f4; font-size:13px; color:var(--tiho); font-weight:600; }
+  :root {
+    --tekst:#101c2c; --tiho:#52627a; --rub:#dbe2ea; --rub-jaki:#c9d3de; --crta:#e9eef3; --pozadina:#eef2f6; --povrsina:#fff; --redak:#f8fafc;
+    --plava:#2563eb; --plava-tamna:#1d4ed8; --plava-svijetla:#eff6ff; --zelena:#15803d; --zuta:#b45309; --crvena:#b91c1c;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; color:var(--tekst); background:var(--pozadina); }
+  a { color:var(--plava); text-decoration:none; } a:hover { color:var(--plava-tamna); text-decoration:underline; }
+  svg.ikona { width:18px; height:18px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* Okvir: bočni izbornik lijevo, sadržaj desno */
+  .okvir { display:flex; min-height:100vh; }
+  .izbornik { width:248px; flex:none; background:var(--povrsina); border-right:1px solid var(--rub); padding:22px 14px; display:flex; flex-direction:column; gap:20px;
+    position:sticky; top:0; height:100vh; overflow-y:auto; }
+  .logo { display:flex; align-items:center; gap:10px; padding:0 6px; color:var(--plava); font-weight:700; font-size:17px; }
+  .logo span { color:var(--tekst); letter-spacing:-.01em; }
+  .izbornik .natpis { font-size:11px; color:#64748b; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:0 14px; margin:0 0 4px; }
+  .izbornik .zgrada { padding:0 6px; }
+  .izbornik .zgrada select { width:100%; height:40px; background:var(--redak); border-color:var(--rub-jaki); font-weight:500; }
+  .izbornik .zgrada .adresa { font-weight:600; font-size:14px; padding:0 8px; }
+  .izbornik nav { display:flex; flex-direction:column; gap:2px; }
+  .izbornik nav a { display:flex; align-items:center; gap:12px; padding:0 14px; min-height:44px; border-radius:6px; color:#475569; font-size:14px; font-weight:500; text-decoration:none; }
+  .izbornik nav a:hover { background:#f1f5f9; color:var(--tekst); }
+  .izbornik nav a.aktivno { background:var(--plava); color:#fff; }
+  .izbornik nav .natpis { margin-top:14px; }
+  .racun { margin-top:auto; background:#f1f5f9; border-radius:8px; padding:10px; display:flex; align-items:center; gap:10px; }
+  .racun .inicijali { width:34px; height:34px; border-radius:6px; background:var(--plava); color:#fff; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .racun a { flex:1; min-width:0; color:var(--tekst); font-size:14px; font-weight:500; line-height:1.3; text-decoration:none; overflow:hidden; text-overflow:ellipsis; }
+  .racun a small { display:block; color:#64748b; font-size:12px; font-weight:400; }
+  .racun button { width:40px; height:40px; border:0; border-radius:6px; background:transparent; color:#475569; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+  .racun button:hover { background:#e2e8f0; color:var(--tekst); }
+  .stupac { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .traka { min-height:60px; background:var(--povrsina); border-bottom:1px solid var(--rub); padding:10px 32px; display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:14px; color:var(--tiho); }
+  .traka b { color:var(--tekst); font-weight:600; }
+  main { padding:28px 32px 48px; width:100%; max-width:1220px; }
+  .bez-izbornika main { max-width:1150px; margin:0 auto; padding:20px; }
+  .bez-izbornika .logo { justify-content:center; margin:48px 0 -36px; }
+  .bez-izbornika .kartica input:not([type=checkbox]):not([type=radio]) { width:100%; }
+  .bez-izbornika .kartica .gumb.glavni { width:100%; }
+  @media (max-width:900px) {
+    .okvir { flex-direction:column; }
+    .izbornik { width:auto; height:auto; position:static; border-right:0; border-bottom:1px solid var(--rub); padding:14px; gap:12px; }
+    .izbornik nav { flex-direction:row; overflow-x:auto; gap:4px; }
+    .izbornik nav a { white-space:nowrap; }
+    .izbornik nav .natpis { display:none; }
+    .racun { margin-top:0; }
+    .traka { padding:10px 16px; } main { padding:20px 16px 40px; }
+  }
+
+  /* Elementi stranice */
+  h1 { font-size:24px; font-weight:700; margin:0 0 18px; letter-spacing:-.01em; }
+  h2 { font-size:16px; font-weight:600; margin:28px 0 10px; }
+  .kartica { background:var(--povrsina); border:1px solid var(--rub); border-radius:8px; padding:18px 20px; margin-bottom:20px; }
+  .kartica.istaknuta { border-top:3px solid var(--plava); }
+  .sazetak { display:flex; flex-wrap:wrap; background:var(--povrsina); border:1px solid var(--rub); border-radius:8px; overflow:hidden; margin-bottom:20px; }
+  .sazetak > div { flex:1 1 150px; padding:16px 20px; border-right:1px solid var(--crta); display:flex; flex-direction:column-reverse; justify-content:flex-end; gap:4px; }
+  .sazetak > div:last-child { border-right:0; }
+  .sazetak b { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .sazetak span { color:var(--tiho); font-size:12px; font-weight:500; }
+  .sazetak span::first-letter { text-transform:uppercase; }
+  table { width:100%; border-collapse:separate; border-spacing:0; background:var(--povrsina); border:1px solid var(--rub); border-radius:8px; overflow:hidden; font-size:14px; }
+  th, td { padding:11px 14px; border-bottom:1px solid var(--crta); text-align:left; vertical-align:middle; }
+  thead th { color:var(--tiho); font-size:12px; font-weight:600; border-bottom:2px solid var(--rub); }
+  tbody th { color:var(--tiho); font-weight:500; }
+  tbody tr:nth-child(even) > td, tbody tr:nth-child(even) > th { background:var(--redak); }
+  tbody tr:last-child > td, tbody tr:last-child > th { border-bottom:0; }
   td.broj, th.broj { text-align:right; font-variant-numeric:tabular-nums; }
-  tr.nedostaje td { color:var(--tiho); background:#fbfbfc; }
+  tr.nedostaje td { color:var(--tiho); }
   tr.prerano td, tr.prerano td a, .prerano-tekst { color:var(--crvena); }
-  .oznaka { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; font-weight:600; }
-  .predano { background:#ddf4ff; color:#0969da; } .potvrdeno { background:#dafbe1; color:var(--zelena); }
-  .odbijeno { background:#ffebe9; color:var(--crvena); } .provjera { background:#fff8c5; color:var(--zuta); }
-  .poruka { padding:10px 14px; border-radius:6px; margin-bottom:12px; border:1px solid; }
-  .poruka.success { background:#dafbe1; border-color:#aceebb; } .poruka.info { background:#ddf4ff; border-color:#b6e3ff; }
-  .poruka.warning { background:#fff8c5; border-color:#eed888; } .poruka.error { background:#ffebe9; border-color:#ffcecb; }
-  .gumb { display:inline-block; padding:7px 14px; border-radius:6px; border:1px solid var(--rub); background:#fff; color:var(--tekst); cursor:pointer; font:inherit; }
-  .gumb.glavni { background:var(--plava); border-color:var(--plava); color:#fff; }
+  .tablica { overflow-x:auto; }
+  @media (max-width:700px) { main table { display:block; overflow-x:auto; } }
+  .oznaka { display:inline-flex; align-items:center; gap:6px; font-size:13px; font-weight:500; margin-right:8px; white-space:nowrap; text-decoration:none; }
+  .oznaka::before { content:""; width:8px; height:8px; border-radius:50%; background:currentColor; flex:none; }
+  .predano { color:var(--plava-tamna); } .potvrdeno { color:var(--zelena); } .odbijeno { color:var(--crvena); } .provjera { color:var(--zuta); }
+  .poruka { padding:11px 14px; border-radius:8px; margin-bottom:14px; border:1px solid; font-size:14px; }
+  .poruka.success { background:#ecfdf3; border-color:#abefc6; } .poruka.info { background:var(--plava-svijetla); border-color:#bfdbfe; }
+  .poruka.warning { background:#fffaeb; border-color:#fedf89; } .poruka.error { background:#fef3f2; border-color:#fecdca; }
+  .gumb { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:0 14px; border-radius:6px; border:1px solid var(--rub-jaki); background:#fff;
+    color:var(--tekst); cursor:pointer; font:inherit; font-size:14px; font-weight:500; text-decoration:none; }
+  .gumb:hover { background:var(--redak); color:var(--tekst); text-decoration:none; }
+  .gumb.glavni { background:var(--plava); border-color:var(--plava); color:#fff; } .gumb.glavni:hover { background:var(--plava-tamna); }
   .gumb.zeleni { background:var(--zelena); border-color:var(--zelena); color:#fff; }
   .gumb.crveni { color:var(--crvena); }
-  .alati { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:16px; }
-  form p { margin:0 0 12px; } label { display:block; font-size:13px; color:var(--tiho); margin-bottom:3px; }
-  input, select { font:inherit; padding:6px 8px; border:1px solid var(--rub); border-radius:6px; max-width:100%; }
+  .gumb.mali { min-height:34px; padding:0 12px; }
+  .gumb.odabran { background:var(--tekst); border-color:var(--tekst); color:#fff; }
+  .mjesec { display:inline-flex; align-items:center; gap:2px; background:#fff; border:1px solid var(--rub-jaki); border-radius:6px; padding:2px; }
+  .mjesec a { width:36px; height:36px; display:flex; align-items:center; justify-content:center; color:var(--tekst); border-radius:4px; }
+  .mjesec a:hover { background:var(--redak); }
+  .mjesec span { font-weight:600; font-size:14px; padding:0 8px; font-variant-numeric:tabular-nums; }
+  .alati { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
+  form p { margin:0 0 14px; } label { display:block; font-size:13px; font-weight:500; color:var(--tiho); margin-bottom:4px; }
+  input, select, textarea { font:inherit; font-size:14px; padding:8px 10px; border:1px solid var(--rub-jaki); border-radius:6px; max-width:100%; background:#fff; color:var(--tekst); }
+  input:focus, select:focus, textarea:focus { outline:2px solid #bfdbfe; border-color:var(--plava); }
   .errorlist { color:var(--crvena); margin:4px 0; padding-left:18px; font-size:13px; }
-  .dvije { display:grid; grid-template-columns:1fr 1fr; gap:16px; } @media (max-width:800px) { .dvije { grid-template-columns:1fr; } }
+  .dvije { display:grid; grid-template-columns:1fr 1fr; gap:20px; } @media (max-width:800px) { .dvije { grid-template-columns:1fr; } }
   img.foto { max-width:100%; border-radius:6px; border:1px solid var(--rub); }
   .tiho { color:var(--tiho); }
+  details.kartica summary { cursor:pointer; }
 </style>
 </head>
 <body>
 {% if user.is_authenticated and user.je_administrator %}
-<header>
-  <strong>Očitanja vodomjera</strong>
+<div class="okvir">
+{% with u=request.resolver_match.url_name %}
+<aside class="izbornik">
+  <div class="logo"><svg class="ikona" style="width:26px;height:26px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/></svg><span>Očitanja vodomjera</span></div>
   {% if moje_zgrade %}
-  <form method="post" action="{% url 'odaberi_zgradu' %}" style="margin:0">{% csrf_token %}
-    <select name="zgrada" aria-label="Zgrada" onchange="this.form.submit()">
+  <form class="zgrada" method="post" action="{% url 'odaberi_zgradu' %}" style="margin:0">{% csrf_token %}
+    <label for="odabir-zgrade" class="natpis" style="padding:0">Zgrada</label>
+    <select id="odabir-zgrade" name="zgrada" onchange="this.form.submit()">
       <option value="">Sve zgrade</option>
       {% for z in moje_zgrade %}<option value="{{ z.pk }}"{% if z.pk == zgrada.pk %} selected{% endif %}>{{ z.ulica }} {{ z.kucni_broj }}, {{ z.grad }}</option>{% endfor %}
     </select>
-    <noscript><button class="gumb">Odaberi</button></noscript>
+    <noscript><button class="gumb mali" style="margin-top:6px">Odaberi</button></noscript>
   </form>
   {% elif zgrada %}
-  <span>{{ zgrada.ulica }} {{ zgrada.kucni_broj }}, {{ zgrada.grad }}</span>
+  <div class="zgrada"><p class="natpis" style="padding:0">Zgrada</p><div class="adresa">{{ zgrada.ulica }} {{ zgrada.kucni_broj }}, {{ zgrada.grad }}</div></div>
   {% endif %}
-  <nav>
+  <nav aria-label="Glavni izbornik">
     {% if zgrada %}
-    <a href="{% url 'pregled' %}">Mjesečni pregled</a>
-    <a href="{% url 'stanovi' %}">Stanovi</a>
-    <a href="{% url 'korisnici' %}">Korisnici</a>
-    <a href="{% url 'administratori' %}">Administratori</a>
-    <a href="{% url 'postavke' %}">Rokovi i podsjetnici</a>
-    <a href="{% url 'zapisnik' %}">Zapisnik</a>
+    <p class="natpis">Zgrada</p>
+    <a href="{% url 'pregled' %}"{% if u in 'pregled ocitanje' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Mjesečni pregled</a>
+    <a href="{% url 'stanovi' %}"{% if u in 'stanovi stan promjena_vlasnika zamjena_vodomjera' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/></svg>Stanovi</a>
+    <a href="{% url 'korisnici' %}"{% if u in 'korisnici uredi_korisnika nova_lozinka spajanje' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Korisnici</a>
+    <a href="{% url 'administratori' %}"{% if u == 'administratori' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Administratori</a>
+    <a href="{% url 'postavke' %}"{% if u == 'postavke' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Rokovi i podsjetnici</a>
+    <a href="{% url 'zapisnik' %}"{% if u == 'zapisnik' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Zapisnik</a>
     {% endif %}
-    {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Sustav</a>{% endif %}
+    {% if moje_zgrade or user.is_superuser %}
+    <p class="natpis">Sustav</p>
+    {% if moje_zgrade %}<a href="{% url 'zgrade' %}"{% if u in 'zgrade nova_zgrada uvoz_zgrade uvoz_gotovo' %} class="aktivno" aria-current="page"{% endif %}><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg>Sve zgrade</a>{% endif %}
+    {% if user.is_superuser %}<a href="{% url 'admin:index' %}"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Sustav</a>{% endif %}
+    {% endif %}
   </nav>
-  <a class="tiho" href="{% url 'moj_racun' %}" title="Moj račun: e-mail i lozinka">{{ user.get_full_name|default:user.username }}</a>
-  <form method="post" action="{% url 'odjava' %}" style="margin:0">{% csrf_token %}<button class="gumb">Odjava</button></form>
-</header>
+  <div class="racun">
+    <div class="inicijali" aria-hidden="true">{% if user.first_name %}{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}{% else %}{{ user.username|first|upper }}{% endif %}</div>
+    <a href="{% url 'moj_racun' %}" title="Moj račun: e-mail i lozinka">{{ user.get_full_name|default:user.username }}<small>Moj račun</small></a>
+    <form method="post" action="{% url 'odjava' %}" style="margin:0">{% csrf_token %}
+      <button aria-label="Odjava" title="Odjava"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3"/></svg></button>
+    </form>
+  </div>
+</aside>
+{% endwith %}
+<div class="stupac">
+  <div class="traka">
+    <nav aria-label="Putanja">{% if zgrada %}<a href="{% url 'pregled' %}">{{ zgrada.ulica }} {{ zgrada.kucni_broj }}</a> / {% endif %}{% block putanja %}{% endblock %}</nav>
+  </div>
+{% else %}
+<div class="bez-izbornika">
+  <div class="logo"><svg class="ikona" style="width:26px;height:26px" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z"/></svg><span>Očitanja vodomjera</span></div>
 {% endif %}
-<main>
-  {% for m in messages %}<div class="poruka {{ m.tags }}">{{ m }}</div>{% endfor %}
-  {% block sadrzaj %}{% endblock %}
-</main>
+  <main>
+    {% for m in messages %}<div class="poruka {{ m.tags }}">{{ m }}</div>{% endfor %}
+    {% block sadrzaj %}{% endblock %}
+  </main>
+{% if user.is_authenticated and user.je_administrator %}
+</div>
+</div>
+{% else %}
+</div>
+{% endif %}
 </body>
 </html>

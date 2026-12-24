@@ -1,78 +1,113 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Stan {{ stan.broj_stana }}{% endblock %}
+{% block putanja %}<a href="{% url 'stanovi' %}">Stanovi</a> / <b>Stan {{ stan.broj_stana }}</b>{% endblock %}
 {% block sadrzaj %}
-<p><a href="{% url 'pregled' %}">&larr; Mjesečni pregled</a></p>
-<div class="alati">
-  <h1 style="margin:0">Stan {{ stan.broj_stana }}</h1>
-  <span style="flex:1"></span>
-  <a class="gumb" href="{% url 'zamjena_vodomjera' stan.pk %}">Novi vodomjer</a>
-  <a class="gumb glavni" href="{% url 'promjena_vlasnika' stan.pk %}">Promjena vlasnika</a>
+<style>
+  .stan-glava { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:20px; }
+  .stan-broj { width:48px; height:48px; border-radius:8px; background:var(--plava-svijetla); color:var(--plava-tamna); font-weight:700; font-size:20px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .stupci { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-start; }
+  .stupci > .lijevo { flex:2 1 520px; min-width:0; } .stupci > .desno { flex:1 1 300px; min-width:0; }
+  .kartica h2 { margin:0 0 12px; font-size:15px; }
+  .graf { display:flex; gap:14px; height:140px; align-items:flex-end; flex:2 1 260px; }
+  .graf > div { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:6px; height:100%; font-size:12px; color:var(--tiho); font-variant-numeric:tabular-nums; }
+  .graf .stupac-grafa { width:100%; max-width:44px; background:#bfdbfe; border-radius:4px 4px 0 0; }
+  .graf > div:last-child .stupac-grafa { background:var(--plava); }
+  .osoba { display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:14px; padding:10px 0; border-top:1px solid var(--crta); }
+  .osoba:first-of-type { border-top:0; padding-top:0; }
+  .osoba small { display:block; color:var(--tiho); font-size:13px; }
+  .desno form p { margin-bottom:12px; } .desno input:not([type=checkbox]):not([type=file]) { width:100%; }
+</style>
+<div class="stan-glava">
+  <div class="stan-broj" aria-hidden="true">{{ stan.broj_stana }}</div>
+  <div style="flex:1 1 300px">
+    <h1 style="margin:0">Stan {{ stan.broj_stana }}</h1>
+    <div class="tiho" style="font-size:14px">{{ stan.oznaka }} · {% if vodomjer %}vodomjer {{ vodomjer.serijski_broj|default:"bez serijskog broja" }} · početno {{ vodomjer.pocetno_stanje }} m³{% else %}nema aktivnog vodomjera{% endif %}</div>
+  </div>
+  <a class="gumb" href="{% url 'zamjena_vodomjera' stan.pk %}"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 12l4-3M8 16h8"/></svg>Novi vodomjer</a>
+  <a class="gumb glavni" href="{% url 'promjena_vlasnika' stan.pk %}"><svg class="ikona" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg>Promjena vlasnika</a>
 </div>
-<p class="tiho">Oznaka stana: {{ stan.oznaka }}. Vodomjer: {% if vodomjer %}{{ vodomjer.serijski_broj|default:"bez serijskog broja" }}, početno stanje {{ vodomjer.pocetno_stanje }} m³{% else %}nema aktivnog vodomjera{% endif %}</p>
 
-<h2>Vlasnici</h2>
-<table>
-  <thead><tr><th>Ime i prezime</th><th>Korisničko ime</th><th>Od</th><th>Do</th></tr></thead>
-  <tbody>
-  {% for v in vlasnistva %}
-    <tr><td>{{ v.korisnik.get_full_name }}</td><td>{{ v.korisnik.username }}{% if not v.korisnik.is_active %} <span class="tiho">(neaktivan)</span>{% endif %}</td>
-      <td>{{ v.od_datuma|date:"d.m.Y." }}</td><td>{{ v.do_datuma|date:"d.m.Y."|default:"danas" }}</td></tr>
-  {% empty %}<tr><td colspan="4">Stan nema upisanog vlasnika.</td></tr>{% endfor %}
-  </tbody>
-</table>
-
-<h2 id="zamjenski">Zamjenski očitavači</h2>
-<p class="tiho">Osobe koje u aplikaciji smiju očitati vodomjer ovog stana umjesto vlasnika, npr. susjed ili član obitelji starijeg suvlasnika. Jedna osoba može očitavati više stanova; u aplikaciji bira stan koji očitava. Vlasništvo stana se ne mijenja.</p>
-<table>
-  <thead><tr><th>Ime i prezime</th><th>Korisničko ime</th><th>Dodano</th><th></th></tr></thead>
-  <tbody>
-  {% for z in zamjenski %}
-    <tr><td>{{ z.korisnik.get_full_name|default:"–" }}</td><td>{{ z.korisnik.username }}{% if not z.korisnik.is_active %} <span class="tiho">(isključen)</span>{% endif %}</td>
-      <td>{{ z.od|date:"d.m.Y." }}</td>
-      <td><form method="post" action="{% url 'zamjenski_ukloni' stan.pk z.korisnik_id %}" style="margin:0"
-            onsubmit="return confirm('Ukloniti {{ z.korisnik.get_full_name|default:z.korisnik.username|escapejs }} kao očitavača stana {{ stan.broj_stana|escapejs }}?')">{% csrf_token %}
-        <button class="gumb crveni">Ukloni</button></form></td></tr>
-  {% empty %}<tr><td colspan="4">Vodomjer očitavaju samo vlasnici.</td></tr>{% endfor %}
-  </tbody>
-</table>
-<details class="kartica" style="max-width:560px"{% if zamjenski_forma.errors %} open{% endif %}>
-  <summary><b>Dodaj zamjenskog očitavača</b></summary>
-  <form method="post" action="{% url 'zamjenski_dodaj' stan.pk %}">{% csrf_token %}
-    {{ zamjenski_forma.non_field_errors }}
-    <p>{{ zamjenski_forma.postojeci.label_tag }}{{ zamjenski_forma.postojeci }}{{ zamjenski_forma.postojeci.errors }}</p>
-    <p class="tiho">ili novi korisnik, npr. član obitelji koji ne živi u zgradi:</p>
-    <div class="dvije">
-      <p>{{ zamjenski_forma.ime.label_tag }}{{ zamjenski_forma.ime }}{{ zamjenski_forma.ime.errors }}</p>
-      <p>{{ zamjenski_forma.prezime.label_tag }}{{ zamjenski_forma.prezime }}{{ zamjenski_forma.prezime.errors }}</p>
-      <p>{{ zamjenski_forma.korisnicko_ime.label_tag }}{{ zamjenski_forma.korisnicko_ime }}{{ zamjenski_forma.korisnicko_ime.errors }}</p>
-      <p>{{ zamjenski_forma.lozinka.label_tag }}{{ zamjenski_forma.lozinka }}{{ zamjenski_forma.lozinka.errors }}</p>
+<div class="stupci">
+<div class="lijevo">
+  {% if graf %}
+  <section class="kartica" style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end">
+    <div style="flex:1 1 180px">
+      <h2>Potrošnja po mjesecima</h2>
+      {% with zadnje=graf|last %}
+      <div style="font-size:32px;font-weight:700;color:var(--plava)">{{ zadnje.o.razlika }} m³</div>
+      <div class="tiho" style="font-size:13px">za {{ zadnje.o.razdoblje|date:"m/Y" }} · prosjek {{ prosjek|floatformat:3 }} m³</div>
+      {% endwith %}
     </div>
-    <button class="gumb glavni">Dodaj očitavača</button>
-  </form>
-</details>
+    <div class="graf" role="img" aria-label="Potrošnja zadnjih {{ graf|length }} mjeseci">
+      {% for g in graf %}<div><span>{{ g.o.razlika|floatformat:3 }}</span><div class="stupac-grafa" style="height:{{ g.visina }}%"></div><span>{{ g.o.razdoblje|date:"m/y" }}</span></div>{% endfor %}
+    </div>
+  </section>
+  {% endif %}
 
-<h2>Povijest očitanja</h2>
-<table>
-  <thead><tr><th>Mjesec</th><th>Datum</th><th>Predao</th><th class="broj">Prethodno</th><th class="broj">Novo</th><th class="broj">Razlika</th><th>Status</th></tr></thead>
-  <tbody>
-  {% for o in ocitanja %}
-    <tr><td><a href="{% url 'ocitanje' o.pk %}">{{ o.razdoblje|date:"m/Y" }}</a></td><td>{{ o.datum_ocitanja|date:"d.m.Y." }}</td>
-      <td>{{ o.korisnik.get_full_name|default:o.korisnik.username }}</td>
-      <td class="broj">{{ o.prethodno_stanje }}</td><td class="broj">{{ o.novo_stanje }}</td><td class="broj"><b>{{ o.razlika }}</b></td>
-      <td><span class="oznaka {{ o.status }}">{{ o.get_status_display }}</span></td></tr>
-  {% empty %}<tr><td colspan="7">Još nema očitanja.</td></tr>{% endfor %}
-  </tbody>
-</table>
-
-{% if vodomjer %}
-<h2 id="unos">Ručni unos očitanja</h2>
-<div class="kartica" style="max-width:480px">
-  <p class="tiho">Za suvlasnika koji je očitanje poslao drugim putem. Mjesec se određuje prema datumu očitanja.</p>
-  <form method="post" enctype="multipart/form-data">{% csrf_token %}
-    {{ unos.as_p }}
-    <p><label><input type="checkbox" name="potvrdi_manje" value="1"> Prihvati iako je manje od prethodnog stanja</label></p>
-    <button class="gumb glavni">Spremi očitanje</button>
-  </form>
+  <section class="kartica" style="padding:0;overflow:hidden">
+    <h2 style="margin:0;padding:14px 20px;border-bottom:1px solid var(--crta)">Povijest očitanja</h2>
+    <div class="tablica">
+    <table style="border:0;border-radius:0;min-width:620px">
+      <thead><tr><th>Mjesec</th><th>Datum</th><th>Predao</th><th class="broj">Prethodno</th><th class="broj">Novo</th><th class="broj">Razlika</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for o in ocitanja %}
+        <tr><td><a href="{% url 'ocitanje' o.pk %}">{{ o.razdoblje|date:"m/Y" }}</a></td><td>{{ o.datum_ocitanja|date:"d.m.Y." }}</td>
+          <td>{{ o.korisnik.get_full_name|default:o.korisnik.username }}</td>
+          <td class="broj">{{ o.prethodno_stanje }}</td><td class="broj">{{ o.novo_stanje }}</td><td class="broj"><b>{{ o.razlika }}</b></td>
+          <td><span class="oznaka {{ o.status }}">{{ o.get_status_display }}</span></td></tr>
+      {% empty %}<tr><td colspan="7">Još nema očitanja.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
 </div>
-{% endif %}
+
+<div class="desno">
+  <section class="kartica">
+    <h2>Vlasnici</h2>
+    {% for v in vlasnistva %}
+      <div class="osoba"><span><b style="font-weight:600">{{ v.korisnik.get_full_name|default:v.korisnik.username }}</b>
+        <small>{{ v.korisnik.username }}{% if not v.korisnik.is_active %} (neaktivan){% endif %}</small></span>
+        <span class="tiho" style="font-size:13px;text-align:right">{{ v.od_datuma|date:"d.m.Y." }} –<br>{{ v.do_datuma|date:"d.m.Y."|default:"danas" }}</span></div>
+    {% empty %}<p class="tiho" style="margin:0;font-size:14px">Stan nema upisanog vlasnika.</p>{% endfor %}
+  </section>
+
+  <section class="kartica" id="zamjenski">
+    <h2>Zamjenski očitavači</h2>
+    <p class="tiho" style="font-size:13px;margin:0 0 10px">Osobe koje u aplikaciji smiju očitati vodomjer ovog stana umjesto vlasnika, npr. susjed ili član obitelji. Vlasništvo stana se ne mijenja.</p>
+    {% for z in zamjenski %}
+      <div class="osoba"><span><b style="font-weight:600">{{ z.korisnik.get_full_name|default:"–" }}</b>
+        <small>{{ z.korisnik.username }}{% if not z.korisnik.is_active %} (isključen){% endif %} · od {{ z.od|date:"d.m.Y." }}</small></span>
+        <form method="post" action="{% url 'zamjenski_ukloni' stan.pk z.korisnik_id %}" style="margin:0"
+              onsubmit="return confirm('Ukloniti {{ z.korisnik.get_full_name|default:z.korisnik.username|escapejs }} kao očitavača stana {{ stan.broj_stana|escapejs }}?')">{% csrf_token %}
+          <button class="gumb mali crveni">Ukloni</button></form></div>
+    {% empty %}<p class="tiho" style="margin:0;font-size:14px">Vodomjer očitavaju samo vlasnici.</p>{% endfor %}
+    <details style="margin-top:12px"{% if zamjenski_forma.errors %} open{% endif %}>
+      <summary class="gumb mali" style="list-style:none">+ Dodaj očitavača</summary>
+      <form method="post" action="{% url 'zamjenski_dodaj' stan.pk %}" style="margin-top:12px">{% csrf_token %}
+        {{ zamjenski_forma.non_field_errors }}
+        <p>{{ zamjenski_forma.postojeci.label_tag }}{{ zamjenski_forma.postojeci }}{{ zamjenski_forma.postojeci.errors }}</p>
+        <p class="tiho" style="font-size:13px">ili novi korisnik, npr. član obitelji koji ne živi u zgradi:</p>
+        <p>{{ zamjenski_forma.ime.label_tag }}{{ zamjenski_forma.ime }}{{ zamjenski_forma.ime.errors }}</p>
+        <p>{{ zamjenski_forma.prezime.label_tag }}{{ zamjenski_forma.prezime }}{{ zamjenski_forma.prezime.errors }}</p>
+        <p>{{ zamjenski_forma.korisnicko_ime.label_tag }}{{ zamjenski_forma.korisnicko_ime }}{{ zamjenski_forma.korisnicko_ime.errors }}</p>
+        <p>{{ zamjenski_forma.lozinka.label_tag }}{{ zamjenski_forma.lozinka }}{{ zamjenski_forma.lozinka.errors }}</p>
+        <button class="gumb glavni">Dodaj očitavača</button>
+      </form>
+    </details>
+  </section>
+
+  {% if vodomjer %}
+  <section class="kartica istaknuta" id="unos">
+    <h2>Ručni unos očitanja</h2>
+    <p class="tiho" style="font-size:13px;margin:0 0 12px">Za suvlasnika koji je očitanje poslao drugim putem. Mjesec se određuje prema datumu očitanja.</p>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}
+      {{ unos.as_p }}
+      <p><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="potvrdi_manje" value="1"> Prihvati iako je manje od prethodnog stanja</label></p>
+      <button class="gumb glavni" style="width:100%">Spremi očitanje</button>
+    </form>
+  </section>
+  {% endif %}
+</div>
+</div>
 {% endblock %}

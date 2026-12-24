@@ -1,5 +1,6 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}{{ korisnik.get_full_name|default:korisnik.username }}{% endblock %}
+{% block putanja %}<a href="{% url 'korisnici' %}">Korisnici</a> / <b>{{ korisnik.get_full_name|default:korisnik.username }}</b>{% endblock %}
 {% block sadrzaj %}
 <p><a href="{% url 'korisnici' %}">&larr; Korisnici</a></p>
 <div class="alati">

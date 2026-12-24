@@ -1,5 +1,6 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Novi vodomjer, stan {{ stan.broj_stana }}{% endblock %}
+{% block putanja %}<a href="{% url 'stanovi' %}">Stanovi</a> / <a href="{% url 'stan' stan.pk %}">Stan {{ stan.broj_stana }}</a> / <b>Novi vodomjer</b>{% endblock %}
 {% block sadrzaj %}
 <p><a href="{% url 'stan' stan.pk %}">&larr; Stan {{ stan.broj_stana }}</a></p>
 <h1>Novi vodomjer u stanu {{ stan.broj_stana }}</h1>

@@ -1,5 +1,6 @@
 {% extends "upravljanje/base.html" %}
 {% block naslov %}Nova lozinka{% endblock %}
+{% block putanja %}<a href="{% url 'korisnici' %}">Korisnici</a> / <b>Nova lozinka</b>{% endblock %}
 {% block sadrzaj %}
 <div class="kartica" style="max-width:560px">
   <h1>{% if administrator %}Novi administrator{% else %}Nova lozinka{% endif %}</h1>
